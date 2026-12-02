@@ -25,6 +25,16 @@ struct Camera {
     float screenScale = 0.6f;
     bool useParallelProjection = false;
 
+    // Image width / height (1 = square). The vertical field of view stays the same; a wider image sees more sideways.
+    float aspect = 1.0f;
+
+    // First-person mode: the eye is at `position`, looking along (yawDegrees, pitchDegrees) instead of orbiting lookAt.
+    // yaw 0 looks along +x and turns counter-clockwise (yaw 90 looks along +y); pitch > 0 looks up.
+    bool firstPerson = false;
+    Vec3 position = { 0.0f, 0.0f, 1.7f };
+    float yawDegrees = 90.0f;
+    float pitchDegrees = 0.0f;
+
     // Filled in by update():
     Vec3 eye = { 0, 0, 0 };
     Vec3 right = { 1, 0, 0 }, up = { 0, 0, 1 }, forward = { 0, 1, 0 };

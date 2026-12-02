@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "x64\\Release\\imgui_impl_opengl2.obj",
+            "outputs": [
+                "x64\\Release\\imgui_impl_opengl2.cpp.obj.dt.module.json",
+                "x64\\Release\\imgui_impl_opengl2.cpp.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

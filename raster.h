@@ -89,3 +89,16 @@ void drawTriangle(Framebuffer& fb, const RasterPoint& p0, const RasterPoint& p1,
         }
     }
 }
+
+// Blends a layer over the image: wherever the layer drew something in front of what the image already shows
+// (its depth is smaller), the pixel becomes (1 - alpha) * image + alpha * layer. Used for see-through glass:
+// the glass is rendered into a copy of the depth buffer, so solid things in front of it still hide it.
+inline void compositeLayer(Framebuffer& target, const Framebuffer& layer, float alpha) {
+    for (int i = 0; i < target.width * target.height; i++) {
+        if (!(layer.depth[i] < target.depth[i])) continue;
+        for (int c = 0; c < 3; c++) {
+            float value = target.pixels[size_t(i) * 3 + c] * (1.0f - alpha) + layer.pixels[size_t(i) * 3 + c] * alpha;
+            target.pixels[size_t(i) * 3 + c] = (unsigned char)(value + 0.5f);
+        }
+    }
+}
