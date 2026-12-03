@@ -32,7 +32,7 @@ enum BuildStep {
     BUILD_STEP_COUNT
 };
 
-enum ShapeType { SHAPE_SPHERE, SHAPE_BOX, SHAPE_PLANE };
+enum ShapeType { SHAPE_SPHERE, SHAPE_BOX, SHAPE_PLANE, SHAPE_VASE };
 
 // What is on screen: one shape that the panel edits, or the house-and-yard scene made of several parts.
 enum SceneKind { SCENE_SHAPE, SCENE_HOUSE };
@@ -68,6 +68,8 @@ struct Scene {
     int boxSegX = 2, boxSegY = 2, boxSegZ = 2;                  // cells per face along each axis
     float planeWidth = 8.0f, planeDepth = 8.0f;                 // along x, y
     int planeSegX = 1, planeSegY = 1;
+    float vaseHeight = 6.0f, vaseWidth = 1.0f;                  // height, and width relative to the house's vase
+    int vaseSlices = 32;                                        // steps around the vase
     bool meshDirty = true;
     Mesh mesh;                        // the current shape (single-shape scene)
     float meshRadius = 3.0f;          // largest distance of a vertex from the origin (sizes the arrows)

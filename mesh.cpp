@@ -200,3 +200,19 @@ Vec3 boundingBoxCentre(const Mesh& mesh) {
     }
     return (low + high) * 0.5f;
 }
+
+Mesh makeVase(float height, float widthScale, int slices) {
+    // The outline of the vase (radius, height) for a vase 0.76 tall, listed from the bottom to the top. A point that is
+    // listed twice makes a sharp edge: the bottom disc, the rim and the top disc.
+    static const ProfilePoint outline[] = {
+        { 0.00f, 0.00f }, { 0.09f, 0.00f },                                                         // the bottom
+        { 0.09f, 0.00f }, { 0.105f, 0.02f }, { 0.15f, 0.12f }, { 0.185f, 0.26f }, { 0.19f, 0.31f }, // foot and belly
+        { 0.17f, 0.40f }, { 0.11f, 0.50f }, { 0.06f, 0.58f }, { 0.05f, 0.64f }, { 0.055f, 0.70f },  // shoulder and neck
+        { 0.08f, 0.74f }, { 0.08f, 0.74f }, { 0.075f, 0.76f }, { 0.075f, 0.76f }, { 0.00f, 0.76f }  // lip and top
+    };
+    const float outlineHeight = 0.76f;
+    float scale = height / outlineHeight;
+    std::vector<ProfilePoint> profile;
+    for (const ProfilePoint& p : outline) profile.push_back({ p.radius * scale * widthScale, p.height * scale });
+    return makeLathe(profile, slices);
+}

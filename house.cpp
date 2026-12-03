@@ -93,15 +93,8 @@ std::vector<SceneObject> makeHouseScene() {
     parts.back().unlit = true;
 
     // ---- A glazed vase on the table, for the specular highlight: a smooth curved surface with a high specular
-    //      coefficient and a high shininess. It is turned from an outline (radius, height); a repeated point makes a
-    //      sharp edge, so the foot, the rim and the top are crisp while the body is smooth. ----
-    std::vector<ProfilePoint> vaseOutline = {
-        { 0.00f, 0.00f }, { 0.09f, 0.00f },                                  // the bottom
-        { 0.09f, 0.00f }, { 0.105f, 0.02f }, { 0.15f, 0.12f }, { 0.185f, 0.26f }, { 0.19f, 0.31f },   // foot and belly
-        { 0.17f, 0.40f }, { 0.11f, 0.50f }, { 0.06f, 0.58f }, { 0.05f, 0.64f }, { 0.055f, 0.70f },   // shoulder and neck
-        { 0.08f, 0.74f }, { 0.08f, 0.74f }, { 0.075f, 0.76f }, { 0.075f, 0.76f }, { 0.00f, 0.76f }   // lip and top
-    };
-    parts.push_back(makePart("Vase", makeLathe(vaseOutline, 28), { -2.2f, 1.25f, 0.78f }, { 0.15f, 0.25f, 0.65f }, 0.15f, 0.60f, 0.90f, 60.0f));
+    //      coefficient and a high shininess. The same vase is one of the single shapes (see makeVase in mesh.cpp). ----
+    parts.push_back(makePart("Vase", makeVase(0.76f, 1.0f, 28), { -2.2f, 1.25f, 0.78f }, { 0.15f, 0.25f, 0.65f }, 0.15f, 0.60f, 0.90f, 60.0f));
 
     // ---- The fake sun: a flat bright disc at the position of the sun light (it follows the light when the light is
     //      moved in the panel). It is not lit: it only marks where the light comes from. ----

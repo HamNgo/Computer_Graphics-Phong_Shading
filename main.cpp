@@ -38,7 +38,7 @@ Scene scene;
 Framebuffer framebuffer;
 
 // M cycles through these sphere resolutions (the GUI sliders can set any value). For a box or a plane it cycles
-// the number of cells per face: 1, 2, 4, 8, 16.
+// the number of cells per face: 1, 2, 4, 8, 16. For the vase it cycles the number of slices: 6, 12, 24, 48, 96.
 const int RESOLUTION_COUNT = 3;
 const int STACKS[RESOLUTION_COUNT] = { 8, 16, 48 };
 const int SLICES[RESOLUTION_COUNT] = { 16, 32, 96 };
@@ -159,10 +159,16 @@ void keyCallback(GLFWwindow* window, int key, int, int action, int) {
             scene.slices = SLICES[next];
         }
         else {
-            int current = scene.shape == SHAPE_BOX ? scene.boxSegX : scene.planeSegX;
-            int next = current >= 16 ? 1 : current * 2;
-            if (scene.shape == SHAPE_BOX) scene.boxSegX = scene.boxSegY = scene.boxSegZ = next;
-            else scene.planeSegX = scene.planeSegY = next;
+            if (scene.shape == SHAPE_VASE) {
+                scene.vaseSlices = scene.vaseSlices >= 64 ? 6 : scene.vaseSlices * 2;   // 6, 12, 24, 48, 96 ... then back to 6
+                if (scene.vaseSlices < 6) scene.vaseSlices = 6;
+            }
+            else {
+                int current = scene.shape == SHAPE_BOX ? scene.boxSegX : scene.planeSegX;
+                int next = current >= 16 ? 1 : current * 2;
+                if (scene.shape == SHAPE_BOX) scene.boxSegX = scene.boxSegY = scene.boxSegZ = next;
+                else scene.planeSegX = scene.planeSegY = next;
+            }
         }
         scene.meshDirty = true;
     }
@@ -372,6 +378,10 @@ static void rebuildSceneIfNeeded() {
         scene.mesh = makeBox(scene.boxWidth, scene.boxDepth, scene.boxHeight, scene.boxSegX, scene.boxSegY, scene.boxSegZ);
     else if (scene.shape == SHAPE_PLANE)
         scene.mesh = makePlane(scene.planeWidth, scene.planeDepth, scene.planeSegX, scene.planeSegY);
+    else if (scene.shape == SHAPE_VASE) {
+        scene.mesh = makeVase(scene.vaseHeight, scene.vaseWidth, scene.vaseSlices);
+        translateMesh(scene.mesh, { 0.0f, 0.0f, -scene.vaseHeight * 0.5f });   // centred on the origin, where the camera looks
+    }
     else
         scene.mesh = makeSphere(scene.sphereRadius, scene.stacks, scene.slices);
     if (scene.sceneKind == SCENE_SHAPE) scene.meshRadius = boundingRadius(scene.mesh);

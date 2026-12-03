@@ -71,7 +71,7 @@ static bool projectToWindow(const Camera& camera, const ViewRect& view, Vec3 wor
 
 // An arrow with a dark outline (so it shows on both dark and bright surfaces) and an optional letter at its tip.
 static void drawArrow(ImDrawList* list, ImVec2 from, ImVec2 to, ImU32 colour, float thickness, const char* label = nullptr) {
-    const ImU32 shadow = IM_COL32(0, 0, 0, 220);
+    const ImU32 shadow = IM_COL32(0, 0, 0, 0);
     list->AddLine(from, to, shadow, thickness + 3.0f);
     list->AddLine(from, to, colour, thickness);
     list->AddCircleFilled(from, thickness + 1.5f, shadow);
@@ -238,6 +238,8 @@ static void drawNormalsPanelInfo(const Scene& scene) {
         ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
         if (scene.sceneKind == SCENE_SHAPE && scene.shape == SHAPE_SPHERE)
             ImGui::TextWrapped("On a coarse sphere (open Shape settings: Stacks 6, Slices 12) the length drops clearly below 1.");
+        else if (scene.sceneKind == SCENE_SHAPE && scene.shape == SHAPE_VASE)
+            ImGui::TextWrapped("On the curved body of a coarse vase (open Shape settings: Slices 6) the length drops clearly below 1.");
         else
             ImGui::TextWrapped("Every vertex of a flat face has the same normal, so the blended normals are all identical (length 1).");
         ImGui::PopStyleColor();
@@ -409,6 +411,7 @@ void drawControlPanel(Scene& scene, float renderMilliseconds) {
         ImGui::SameLine(); ImGui::RadioButton("Sphere", &shape, SHAPE_SPHERE);
         ImGui::SameLine(); ImGui::RadioButton("Box", &shape, SHAPE_BOX);
         ImGui::SameLine(); ImGui::RadioButton("Plane", &shape, SHAPE_PLANE);
+        ImGui::SameLine(); ImGui::RadioButton("Vase", &shape, SHAPE_VASE);
         if (shape != scene.shape) { scene.shape = shape; scene.meshDirty = true; }
     }
 
@@ -513,12 +516,19 @@ void drawControlPanel(Scene& scene, float renderMilliseconds) {
             if (ImGui::SliderInt("Cells z", &scene.boxSegZ, 1, 32)) scene.meshDirty = true;
             ImGui::SetItemTooltip("Cells per face along each axis. Each cell is 2 triangles; 1 = the coarsest possible box.");
         }
-        else {
+        else if (scene.shape == SHAPE_PLANE) {
             if (ImGui::SliderFloat("Width (x)", &scene.planeWidth, 1.0f, 8.0f)) scene.meshDirty = true;
             if (ImGui::SliderFloat("Depth (y)", &scene.planeDepth, 1.0f, 8.0f)) scene.meshDirty = true;
             if (ImGui::SliderInt("Cells x", &scene.planeSegX, 1, 64)) scene.meshDirty = true;
             if (ImGui::SliderInt("Cells y", &scene.planeSegY, 1, 64)) scene.meshDirty = true;
             ImGui::SetItemTooltip("Cells along each side. Each cell is 2 triangles; 1 = the whole plane is just 2 triangles.");
+        }
+        else {
+            if (ImGui::SliderFloat("Height", &scene.vaseHeight, 1.0f, 7.0f)) scene.meshDirty = true;
+            if (ImGui::SliderFloat("Width", &scene.vaseWidth, 0.5f, 1.6f)) scene.meshDirty = true;
+            ImGui::SetItemTooltip("1 = the proportions of the vase in the house.");
+            if (ImGui::SliderInt("Slices", &scene.vaseSlices, 3, 128)) scene.meshDirty = true;
+            ImGui::SetItemTooltip("Steps around the vase. Few slices make flat facets, which Gouraud and Phong smooth in different ways.");
         }
         ImGui::Text("%d vertices, %d triangles", (int)scene.mesh.vertices.size(), (int)scene.mesh.triangles.size());
     }

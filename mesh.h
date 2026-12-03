@@ -47,6 +47,11 @@ struct ProfilePoint { float radius, height; };
 // Listing a point twice makes a sharp edge there (each copy gets the normal of its own side).
 Mesh makeLathe(const std::vector<ProfilePoint>& profile, int slices);
 
+// A vase, turned from a fixed outline (foot, belly, neck, lip) with smooth normals on the body and sharp edges at
+// the foot, the rim and the top. It stands on z = 0 and is `height` tall; `widthScale` 1 gives the proportions of the
+// vase in the house (0.76 tall), larger is wider. `slices` is the number of steps around.
+Mesh makeVase(float height, float widthScale, int slices);
+
 // A copy of the mesh seen from the other side: triangle winding reversed and every normal negated.
 Mesh flippedCopy(const Mesh& mesh);
 
